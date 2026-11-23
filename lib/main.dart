@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'config/app_routes.dart';
 import 'config/app_theme.dart';
+import 'providers/assistance_provider.dart';
 import 'providers/auth_provider.dart';
 import 'services/supabase_service.dart';
 
@@ -26,6 +27,7 @@ class SmartHelpApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => AssistanceProvider()),
       ],
       child: MaterialApp.router(
         title: 'SmartHelp',

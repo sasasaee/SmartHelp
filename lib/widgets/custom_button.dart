@@ -30,7 +30,8 @@ class CustomButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bgColor = backgroundColor ?? AppTheme.primaryColor;
-    final fgColor = textColor ??
+    final fgColor =
+        textColor ??
         (bgColor == AppTheme.primaryColor
             ? AppTheme.buttonTextColor
             : Colors.white);
@@ -87,10 +88,7 @@ class CustomButton extends StatelessWidget {
       return SizedBox(
         height: 26,
         width: 26,
-        child: CircularProgressIndicator(
-          color: fgColor,
-          strokeWidth: 3,
-        ),
+        child: CircularProgressIndicator(color: fgColor, strokeWidth: 3),
       );
     }
 

@@ -39,7 +39,10 @@ class VolunteerDashboardScreen extends StatelessWidget {
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, false),
-                      child: const Text('Cancel', style: TextStyle(fontSize: 17)),
+                      child: const Text(
+                        'Cancel',
+                        style: TextStyle(fontSize: 17),
+                      ),
                     ),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
@@ -48,7 +51,10 @@ class VolunteerDashboardScreen extends StatelessWidget {
                         minimumSize: const Size(90, 44),
                       ),
                       onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text('Sign Out', style: TextStyle(fontSize: 17)),
+                      child: const Text(
+                        'Sign Out',
+                        style: TextStyle(fontSize: 17),
+                      ),
                     ),
                   ],
                 ),
@@ -127,20 +133,7 @@ class VolunteerDashboardScreen extends StatelessWidget {
                 subtitle: 'Tasks you have accepted',
                 icon: Icons.task_alt_rounded,
                 color: const Color(0xFF2E7D32),
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: const Text(
-                        'No ongoing tasks at the moment.',
-                        style: TextStyle(fontSize: 16),
-                      ),
-                      behavior: SnackBarBehavior.floating,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  );
-                },
+                onTap: () => context.push(AppRoutes.volunteerActiveTasks),
               ),
 
               // History
@@ -149,20 +142,7 @@ class VolunteerDashboardScreen extends StatelessWidget {
                 subtitle: 'View your completed assistance',
                 icon: Icons.history_rounded,
                 color: const Color(0xFF8B5CF6),
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: const Text(
-                        'No past history yet.',
-                        style: TextStyle(fontSize: 16),
-                      ),
-                      behavior: SnackBarBehavior.floating,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  );
-                },
+                onTap: () => context.push(AppRoutes.volunteerHistory),
               ),
 
               // Profile

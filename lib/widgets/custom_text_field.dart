@@ -37,9 +37,7 @@ class CustomTextField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        prefixIcon: prefixIcon != null
-            ? Icon(prefixIcon, size: 24)
-            : null,
+        prefixIcon: prefixIcon != null ? Icon(prefixIcon, size: 24) : null,
         suffixIcon: suffixIcon,
       ),
     );

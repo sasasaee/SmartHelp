@@ -52,11 +52,7 @@ class EmergencySosScreen extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          Icons.sos_rounded,
-                          size: 72,
-                          color: Colors.white,
-                        ),
+                        Icon(Icons.sos_rounded, size: 72, color: Colors.white),
                         SizedBox(height: 4),
                         Text(
                           'PRESS FOR HELP',
@@ -123,7 +119,11 @@ class EmergencySosScreen extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: const [
-            Icon(Icons.warning_amber_rounded, color: AppTheme.emergencyColor, size: 32),
+            Icon(
+              Icons.warning_amber_rounded,
+              color: AppTheme.emergencyColor,
+              size: 32,
+            ),
             SizedBox(width: 10),
             Text('SOS Alert Sent!'),
           ],
@@ -137,11 +137,16 @@ class EmergencySosScreen extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.emergencyColor,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             ),
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('OK', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'OK',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),

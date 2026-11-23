@@ -39,7 +39,10 @@ class SeniorDashboardScreen extends StatelessWidget {
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, false),
-                      child: const Text('Cancel', style: TextStyle(fontSize: 17)),
+                      child: const Text(
+                        'Cancel',
+                        style: TextStyle(fontSize: 17),
+                      ),
                     ),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
@@ -48,7 +51,10 @@ class SeniorDashboardScreen extends StatelessWidget {
                         minimumSize: const Size(90, 44),
                       ),
                       onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text('Sign Out', style: TextStyle(fontSize: 17)),
+                      child: const Text(
+                        'Sign Out',
+                        style: TextStyle(fontSize: 17),
+                      ),
                     ),
                   ],
                 ),
@@ -124,24 +130,10 @@ class SeniorDashboardScreen extends StatelessWidget {
               // Request Assistance (Golden Catching Button Card)
               DashboardCard(
                 title: 'Request Help',
-                subtitle: 'Connect with a nearby verified volunteer',
+                subtitle: 'Ask volunteers for groceries, medicine or errands',
                 icon: Icons.volunteer_activism_rounded,
                 color: const Color(0xFFC48E00),
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: const Text(
-                        'Assistance request submitted! Searching nearby volunteers.',
-                        style: TextStyle(fontSize: 16),
-                      ),
-                      backgroundColor: AppTheme.secondaryColor,
-                      behavior: SnackBarBehavior.floating,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  );
-                },
+                onTap: () => context.push(AppRoutes.seniorAssistance),
               ),
 
               // Health Reminders

@@ -7,5 +7,6 @@ class SupabaseConfig {
   static const String supabaseUrl = 'https://debkgcyionyshlpfdvnw.supabase.co';
 
   // TODO: Replace with your Supabase anon/public key
-  static const String supabaseAnonKey = 'sb_publishable_PanqQDtSBqoSzCM5pHk3Dg_F0Ev8hAZ';
+  static const String supabaseAnonKey =
+      'sb_publishable_PanqQDtSBqoSzCM5pHk3Dg_F0Ev8hAZ';
 }

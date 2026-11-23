@@ -25,7 +25,8 @@ class AuthProvider extends ChangeNotifier {
     required String password,
     required String fullName,
     required String role,
-    String? phone,
+    required String phone,
+    String? address,
   }) async {
     _isLoading = true;
     _error = null;
@@ -38,6 +39,7 @@ class AuthProvider extends ChangeNotifier {
         fullName: fullName,
         role: role,
         phone: phone,
+        address: address,
       );
       _isLoading = false;
       notifyListeners();
@@ -56,10 +58,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   /// Sign In
-  Future<bool> signIn({
-    required String email,
-    required String password,
-  }) async {
+  Future<bool> signIn({required String email, required String password}) async {
     _isLoading = true;
     _error = null;
     notifyListeners();
@@ -67,7 +66,7 @@ class AuthProvider extends ChangeNotifier {
     try {
       await _authService.signIn(email: email, password: password);
 
-      // Fetch profile to determine role
+      // Fetch profile to determine role and load full profile
       final profile = await _authService.getUserProfile();
       if (profile != null) {
         _user = UserModel.fromMap(profile);
@@ -81,6 +80,43 @@ class AuthProvider extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
       return false;
+    } catch (e) {
+      _error = e.toString().replaceAll('Exception: ', '');
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Refresh current user profile
+  Future<void> refreshProfile() async {
+    final profile = await _authService.getUserProfile();
+    if (profile != null) {
+      _user = UserModel.fromMap(profile);
+      notifyListeners();
+    }
+  }
+
+  /// Update user profile details safely
+  Future<bool> updateProfile({
+    String? fullName,
+    String? phone,
+    String? address,
+  }) async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      await _authService.updateProfile(
+        fullName: fullName,
+        phone: phone,
+        address: address,
+      );
+      await refreshProfile();
+      _isLoading = false;
+      notifyListeners();
+      return true;
     } catch (e) {
       _error = e.toString().replaceAll('Exception: ', '');
       _isLoading = false;

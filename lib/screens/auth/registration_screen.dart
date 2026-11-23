@@ -9,6 +9,7 @@ import '../../widgets/custom_text_field.dart';
 
 /// -------------------------------------------------------
 /// Registration Screen - Clean, large buttons, simple navigation
+/// Enforces mandatory phone number for all, and mandatory address for seniors.
 /// -------------------------------------------------------
 
 class RegistrationScreen extends StatefulWidget {
@@ -23,6 +24,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _addressController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   String _selectedRole = 'senior';
@@ -33,6 +35,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     _nameController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
+    _addressController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -47,9 +50,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       password: _passwordController.text,
       fullName: _nameController.text.trim(),
       role: _selectedRole,
-      phone: _phoneController.text.trim().isEmpty
-          ? null
-          : _phoneController.text.trim(),
+      phone: _phoneController.text.trim(),
+      address: _selectedRole == 'senior'
+          ? _addressController.text.trim()
+          : null,
     );
 
     if (!mounted) return;
@@ -63,7 +67,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           ),
           backgroundColor: AppTheme.secondaryColor,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
       context.go(AppRoutes.login);
@@ -76,7 +82,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           ),
           backgroundColor: AppTheme.emergencyColor,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
     }
@@ -121,10 +129,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 const SizedBox(height: 6),
                 const Text(
                   'Create your account with ease',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: AppTheme.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 16, color: AppTheme.textSecondary),
                 ),
                 const SizedBox(height: 28),
 
@@ -162,13 +167,22 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 ),
                 const SizedBox(height: 18),
 
-                // Phone (Optional)
+                // Phone (Mandatory for both Seniors and Volunteers)
                 CustomTextField(
                   controller: _phoneController,
-                  label: 'Phone Number (Optional)',
+                  label: 'Phone Number',
                   hint: 'Enter your phone number',
                   prefixIcon: Icons.phone_outlined,
                   keyboardType: TextInputType.phone,
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Please enter your phone number';
+                    }
+                    if (value.trim().length < 7) {
+                      return 'Please enter a valid phone number';
+                    }
+                    return null;
+                  },
                 ),
                 const SizedBox(height: 24),
 
@@ -198,11 +212,30 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                         title: 'Volunteer',
                         icon: Icons.volunteer_activism_rounded,
                         isSelected: _selectedRole == 'volunteer',
-                        onTap: () => setState(() => _selectedRole = 'volunteer'),
+                        onTap: () =>
+                            setState(() => _selectedRole = 'volunteer'),
                       ),
                     ),
                   ],
                 ),
+
+                // Address Field (Mandatory for Seniors only)
+                if (_selectedRole == 'senior') ...[
+                  const SizedBox(height: 20),
+                  CustomTextField(
+                    controller: _addressController,
+                    label: 'Home Address',
+                    hint: 'Enter your home address',
+                    prefixIcon: Icons.home_outlined,
+                    validator: (value) {
+                      if (_selectedRole == 'senior' &&
+                          (value == null || value.trim().isEmpty)) {
+                        return 'Please enter your home address';
+                      }
+                      return null;
+                    },
+                  ),
+                ],
                 const SizedBox(height: 20),
 
                 // Password
@@ -271,7 +304,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   children: [
                     const Text(
                       'Already have an account? ',
-                      style: TextStyle(fontSize: 17, color: AppTheme.textSecondary),
+                      style: TextStyle(
+                        fontSize: 17,
+                        color: AppTheme.textSecondary,
+                      ),
                     ),
                     GestureDetector(
                       onTap: () => context.go(AppRoutes.login),
@@ -323,7 +359,9 @@ class _RoleOption extends StatelessWidget {
               : Colors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? const Color(0xFFC48E00) : const Color(0xFFDDD9D0),
+            color: isSelected
+                ? const Color(0xFFC48E00)
+                : const Color(0xFFDDD9D0),
             width: isSelected ? 2.5 : 1.2,
           ),
           boxShadow: [
@@ -341,7 +379,9 @@ class _RoleOption extends StatelessWidget {
             Icon(
               icon,
               size: 40,
-              color: isSelected ? const Color(0xFF9E7100) : AppTheme.textSecondary,
+              color: isSelected
+                  ? const Color(0xFF9E7100)
+                  : AppTheme.textSecondary,
             ),
             const SizedBox(height: 10),
             Text(
@@ -350,7 +390,9 @@ class _RoleOption extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? const Color(0xFF1E1C1A) : AppTheme.textSecondary,
+                color: isSelected
+                    ? const Color(0xFF1E1C1A)
+                    : AppTheme.textSecondary,
               ),
             ),
           ],

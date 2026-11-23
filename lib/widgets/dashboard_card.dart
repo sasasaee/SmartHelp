@@ -62,9 +62,7 @@ class DashboardCard extends StatelessWidget {
                     color: color.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Center(
-                    child: Icon(icon, size: 36, color: color),
-                  ),
+                  child: Center(child: Icon(icon, size: 36, color: color)),
                 ),
                 const SizedBox(width: 18),
 

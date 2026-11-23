@@ -9,20 +9,28 @@ import 'package:flutter/material.dart';
 
 class AppTheme {
   // ── "Golden Hour" Palette ──
-  static const Color primaryColor = Color(0xFFFFBF00); // Vibrant Amber / Golden Hour
-  static const Color secondaryColor = Color(0xFFCFB53B); // Old Gold / Warm Accent
+  static const Color primaryColor = Color(
+    0xFFFFBF00,
+  ); // Vibrant Amber / Golden Hour
+  static const Color secondaryColor = Color(
+    0xFFCFB53B,
+  ); // Old Gold / Warm Accent
   static const Color accentMauve = Color(0xFFE0B0FF); // Mauve / Pastel Lilac
   static const Color emergencyColor = Color(0xFFE53935); // Vivid Alert Red
 
   // ── Backgrounds & Surfaces ──
-  static const Color backgroundColor = Color(0xFFFAF9F5); // Warm, light, clean background
+  static const Color backgroundColor = Color(
+    0xFFFAF9F5,
+  ); // Warm, light, clean background
   static const Color cardColor = Colors.white;
   static const Color surfaceMuted = Color(0xFFF3F1EB);
 
   // ── Text & Content ──
   static const Color textPrimary = Color(0xFF1E1C1A); // Deep contrast charcoal
   static const Color textSecondary = Color(0xFF6E6862);
-  static const Color buttonTextColor = Color(0xFF1A1500); // Crisp dark contrast on golden yellow
+  static const Color buttonTextColor = Color(
+    0xFF1A1500,
+  ); // Crisp dark contrast on golden yellow
 
   // ── Theme Data ──
   static ThemeData get lightTheme {
@@ -50,10 +58,7 @@ class AppTheme {
           color: textPrimary,
           letterSpacing: 0.2,
         ),
-        iconTheme: IconThemeData(
-          color: textPrimary,
-          size: 26,
-        ),
+        iconTheme: IconThemeData(color: textPrimary, size: 26),
       ),
 
       // Large, senior-friendly typography
@@ -74,16 +79,8 @@ class AppTheme {
           fontWeight: FontWeight.w700,
           color: textPrimary,
         ),
-        bodyLarge: TextStyle(
-          fontSize: 18,
-          color: textPrimary,
-          height: 1.4,
-        ),
-        bodyMedium: TextStyle(
-          fontSize: 16,
-          color: textSecondary,
-          height: 1.4,
-        ),
+        bodyLarge: TextStyle(fontSize: 18, color: textPrimary, height: 1.4),
+        bodyMedium: TextStyle(fontSize: 16, color: textSecondary, height: 1.4),
         labelLarge: TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.bold,

@@ -56,3 +56,4 @@ android/key.properties
 
 # Local Android configuration
 android/local.properties
+/android/build/

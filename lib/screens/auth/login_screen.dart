@@ -58,7 +58,9 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           backgroundColor: AppTheme.emergencyColor,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
     }
@@ -106,10 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 6),
                 const Text(
                   'Enter your credentials to continue',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: AppTheme.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 16, color: AppTheme.textSecondary),
                 ),
                 const SizedBox(height: 32),
 
@@ -182,7 +181,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     const Text(
                       "Don't have an account? ",
-                      style: TextStyle(fontSize: 17, color: AppTheme.textSecondary),
+                      style: TextStyle(
+                        fontSize: 17,
+                        color: AppTheme.textSecondary,
+                      ),
                     ),
                     GestureDetector(
                       onTap: () => context.push(AppRoutes.register),

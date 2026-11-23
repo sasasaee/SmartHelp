@@ -5,7 +5,10 @@ import '../screens/auth/registration_screen.dart';
 import '../screens/dashboard/senior_dashboard_screen.dart';
 import '../screens/dashboard/volunteer_dashboard_screen.dart';
 import '../screens/emergency/emergency_sos_screen.dart';
+import '../screens/senior/senior_assistance_screen.dart';
 import '../screens/volunteer/volunteer_assistance_screen.dart';
+import '../screens/volunteer/volunteer_active_tasks_screen.dart';
+import '../screens/volunteer/volunteer_history_screen.dart';
 
 /// -------------------------------------------------------
 /// App Routes
@@ -18,7 +21,14 @@ class AppRoutes {
   static const String seniorDashboard = '/senior-dashboard';
   static const String volunteerDashboard = '/volunteer-dashboard';
   static const String emergencySos = '/emergency-sos';
+
+  // Senior Routes
+  static const String seniorAssistance = '/senior-assistance';
+
+  // Volunteer Routes
   static const String volunteerAssistance = '/volunteer-assistance';
+  static const String volunteerActiveTasks = '/volunteer-active-tasks';
+  static const String volunteerHistory = '/volunteer-history';
 
   static final GoRouter router = GoRouter(
     initialLocation: welcome,
@@ -27,10 +37,7 @@ class AppRoutes {
         path: welcome,
         builder: (context, state) => const WelcomeScreen(),
       ),
-      GoRoute(
-        path: login,
-        builder: (context, state) => const LoginScreen(),
-      ),
+      GoRoute(path: login, builder: (context, state) => const LoginScreen()),
       GoRoute(
         path: register,
         builder: (context, state) => const RegistrationScreen(),
@@ -48,8 +55,20 @@ class AppRoutes {
         builder: (context, state) => const EmergencySosScreen(),
       ),
       GoRoute(
+        path: seniorAssistance,
+        builder: (context, state) => const SeniorAssistanceScreen(),
+      ),
+      GoRoute(
         path: volunteerAssistance,
         builder: (context, state) => const VolunteerAssistanceScreen(),
+      ),
+      GoRoute(
+        path: volunteerActiveTasks,
+        builder: (context, state) => const VolunteerActiveTasksScreen(),
+      ),
+      GoRoute(
+        path: volunteerHistory,
+        builder: (context, state) => const VolunteerHistoryScreen(),
       ),
     ],
   );
