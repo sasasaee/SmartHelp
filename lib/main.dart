@@ -4,6 +4,7 @@ import 'config/app_routes.dart';
 import 'config/app_theme.dart';
 import 'providers/assistance_provider.dart';
 import 'providers/auth_provider.dart';
+import 'providers/sos_provider.dart';
 import 'services/supabase_service.dart';
 
 /// -------------------------------------------------------
@@ -28,6 +29,7 @@ class SmartHelpApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => AssistanceProvider()),
+        ChangeNotifierProvider(create: (_) => SosProvider()),
       ],
       child: MaterialApp.router(
         title: 'SmartHelp',

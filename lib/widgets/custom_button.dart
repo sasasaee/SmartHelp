@@ -1,117 +1,122 @@
 import 'package:flutter/material.dart';
 import '../config/app_theme.dart';
 
-/// -------------------------------------------------------
-/// Custom Button - Large, catching, senior-friendly button
-/// -------------------------------------------------------
+enum AppButtonVariant { primary, danger, ghost, outlineDanger }
 
 class CustomButton extends StatelessWidget {
   final String text;
-  final VoidCallback onPressed;
-  final Color? backgroundColor;
-  final Color? textColor;
-  final IconData? icon;
+  final VoidCallback? onPressed;
   final bool isLoading;
-  final double height;
-  final bool isOutlined;
+  final double? height;
+  final bool isOutlined; // legacy alias → ghost
+  final bool isDanger;
+  final bool isGhost;
+  final AppButtonVariant? variant;
+  final Widget? icon;
+  final double borderRadius;
 
   const CustomButton({
     super.key,
     required this.text,
-    required this.onPressed,
-    this.backgroundColor,
-    this.textColor,
-    this.icon,
+    this.onPressed,
     this.isLoading = false,
-    this.height = 64,
+    this.height,
     this.isOutlined = false,
+    this.isDanger = false,
+    this.isGhost = false,
+    this.variant,
+    this.icon,
+    this.borderRadius = 16,
   });
+
+  AppButtonVariant get _resolved {
+    if (variant != null) return variant!;
+    if (isDanger) return AppButtonVariant.danger;
+    if (isGhost || isOutlined) return AppButtonVariant.ghost;
+    return AppButtonVariant.primary;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = backgroundColor ?? AppTheme.primaryColor;
-    final fgColor =
-        textColor ??
-        (bgColor == AppTheme.primaryColor
-            ? AppTheme.buttonTextColor
-            : Colors.white);
+    final v = _resolved;
 
-    if (isOutlined) {
-      return SizedBox(
-        width: double.infinity,
-        height: height,
-        child: OutlinedButton(
-          onPressed: isLoading ? null : onPressed,
-          style: OutlinedButton.styleFrom(
-            foregroundColor: fgColor,
-            side: BorderSide(color: fgColor, width: 2),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-            ),
-          ),
-          child: _buildChild(fgColor),
-        ),
-      );
+    Color bg;
+    Color fg;
+    Color borderColor;
+    List<BoxShadow> shadows;
+
+    switch (v) {
+      case AppButtonVariant.danger:
+        bg = AppTheme.coral;
+        fg = Colors.white;
+        borderColor = Colors.transparent;
+        shadows = AppTheme.coralButtonShadow;
+        break;
+      case AppButtonVariant.ghost:
+        bg = Colors.white;
+        fg = AppTheme.ink;
+        borderColor = AppTheme.line;
+        shadows = [];
+        break;
+      case AppButtonVariant.outlineDanger:
+        bg = Colors.transparent;
+        fg = AppTheme.coral;
+        borderColor = AppTheme.coral;
+        shadows = [];
+        break;
+      case AppButtonVariant.primary:
+        bg = AppTheme.teal;
+        fg = Colors.white;
+        borderColor = Colors.transparent;
+        shadows = AppTheme.tealButtonShadow;
     }
 
-    return Container(
-      width: double.infinity,
-      height: height,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: bgColor.withValues(alpha: 0.35),
-            blurRadius: 12,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: bgColor,
-          foregroundColor: fgColor,
-          elevation: 0, // Handled by outer container shadow
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-        ),
-        child: _buildChild(fgColor),
-      ),
-    );
-  }
+    final minH = height ?? 52.0;
 
-  Widget _buildChild(Color fgColor) {
-    if (isLoading) {
-      return SizedBox(
-        height: 26,
-        width: 26,
-        child: CircularProgressIndicator(color: fgColor, strokeWidth: 3),
-      );
-    }
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        if (icon != null) ...[
-          Icon(icon, size: 26, color: fgColor),
-          const SizedBox(width: 12),
-        ],
-        Flexible(
-          child: Text(
-            text,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
-              color: fgColor,
-              letterSpacing: 0.3,
-            ),
-          ),
+    return GestureDetector(
+      onTap: (isLoading || onPressed == null) ? null : onPressed,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        height: minH,
+        decoration: BoxDecoration(
+          color: (isLoading || onPressed == null)
+              ? bg.withValues(alpha: 0.6)
+              : bg,
+          borderRadius: BorderRadius.circular(borderRadius),
+          border: borderColor == Colors.transparent
+              ? null
+              : Border.all(color: borderColor, width: 1.4),
+          boxShadow: shadows,
         ),
-      ],
+        child: Center(
+          child: isLoading
+              ? SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.4,
+                    valueColor: AlwaysStoppedAnimation<Color>(fg),
+                  ),
+                )
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icon != null) ...[
+                      icon!,
+                      const SizedBox(width: 8),
+                    ],
+                    Text(
+                      text,
+                      style: AppTheme.body(
+                        size: 15,
+                        weight: FontWeight.w700,
+                        color: fg,
+                      ),
+                    ),
+                  ],
+                ),
+        ),
+      ),
     );
   }
 }

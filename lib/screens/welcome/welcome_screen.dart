@@ -1,12 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../config/app_routes.dart';
 import '../../config/app_theme.dart';
-import '../../widgets/custom_button.dart';
-
-/// -------------------------------------------------------
-/// Welcome Screen - Light background, catching buttons, clean navigation
-/// -------------------------------------------------------
+import '../../config/app_routes.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -16,117 +11,231 @@ class WelcomeScreen extends StatelessWidget {
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
+      backgroundColor: AppTheme.paper,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              SizedBox(height: size.height * 0.05),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const SizedBox(height: 32),
 
-              // ── Top Brand Icon with Warm Glow ──
-              Center(
-                child: Container(
-                  width: 100,
-                  height: 100,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppTheme.primaryColor.withValues(alpha: 0.35),
-                        blurRadius: 24,
-                        offset: const Offset(0, 8),
+                // ── Logo row ──
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppTheme.teal,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(
+                        Icons.shield_rounded,
+                        color: Colors.white,
+                        size: 26,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      'SmartHelp',
+                      style: AppTheme.display(size: 22, weight: FontWeight.w800),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 40),
+
+                // ── Hero art ──
+                _HeroArt(size: size),
+
+                const SizedBox(height: 36),
+
+                // ── Eyebrow ──
+                Text(
+                  'HELP IS CLOSER THAN EVER',
+                  style: AppTheme.eyebrowStyle(),
+                  textAlign: TextAlign.center,
+                ),
+
+                const SizedBox(height: 14),
+
+                // ── Headline ──
+                RichText(
+                  textAlign: TextAlign.center,
+                  text: TextSpan(
+                    style: AppTheme.display(
+                        size: 30, weight: FontWeight.w800, height: 1.2),
+                    children: [
+                      const TextSpan(text: 'A helping hand,\n'),
+                      TextSpan(
+                        text: 'when it matters most.',
+                        style: AppTheme.display(
+                          size: 30,
+                          weight: FontWeight.w800,
+                          color: AppTheme.teal,
+                          height: 1.2,
+                        ),
                       ),
                     ],
-                    border: Border.all(
-                      color: AppTheme.primaryColor.withValues(alpha: 0.5),
-                      width: 2.5,
+                  ),
+                ),
+
+                const SizedBox(height: 14),
+
+                Text(
+                  'SmartHelp connects senior citizens with compassionate\nvolunteers for everyday assistance and peace of mind.',
+                  style:
+                      AppTheme.body(size: 15, color: AppTheme.muted, height: 1.5),
+                  textAlign: TextAlign.center,
+                ),
+
+                const SizedBox(height: 36),
+
+                // ── CTA button ──
+                GestureDetector(
+                  onTap: () => context.push(AppRoutes.roleSelection),
+                  child: Container(
+                    width: double.infinity,
+                    height: 54,
+                    decoration: BoxDecoration(
+                      color: AppTheme.teal,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: AppTheme.tealButtonShadow,
+                    ),
+                    child: Center(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Get started',
+                            style: AppTheme.body(
+                                size: 16,
+                                weight: FontWeight.w700,
+                                color: Colors.white),
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.arrow_forward_rounded,
+                              color: Colors.white, size: 18),
+                        ],
+                      ),
                     ),
                   ),
-                  child: const Center(
-                    child: Icon(
-                      Icons.health_and_safety_rounded,
-                      color: Color(0xFFD69E00),
-                      size: 54,
+                ),
+
+                const SizedBox(height: 20),
+
+                // ── Fine print ──
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.shield_outlined,
+                        size: 14, color: AppTheme.muted),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Free to use · Secure · Community-powered',
+                      style: AppTheme.body(size: 12, color: AppTheme.muted),
                     ),
-                  ),
+                  ],
                 ),
-              ),
 
-              SizedBox(height: size.height * 0.04),
-
-              // ── Welcome Headings ──
-              const Text(
-                'Welcome to',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w500,
-                  color: AppTheme.textSecondary,
-                  letterSpacing: 0.2,
-                ),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'SmartHelp',
-                style: TextStyle(
-                  fontSize: 40,
-                  fontWeight: FontWeight.w900,
-                  color: AppTheme.textPrimary,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: AppTheme.accentMauve.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Text(
-                  'Help is just a tap away',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF5A3E70),
-                  ),
-                ),
-              ),
-
-              const Spacer(),
-
-              // ── Catching Action Buttons ──
-              // Primary Large Eye-Catching Button
-              CustomButton(
-                text: 'Log In',
-                onPressed: () => context.push(AppRoutes.login),
-                icon: Icons.login_rounded,
-                backgroundColor: AppTheme.primaryColor,
-                textColor: AppTheme.buttonTextColor,
-                height: 66,
-              ),
-
-              const SizedBox(height: 16),
-
-              // Secondary Large Catching Button
-              CustomButton(
-                text: 'Create Account',
-                onPressed: () => context.push(AppRoutes.register),
-                icon: Icons.person_add_alt_1_rounded,
-                backgroundColor: Colors.white,
-                textColor: AppTheme.textPrimary,
-                height: 64,
-                isOutlined: true,
-              ),
-
-              SizedBox(height: size.height * 0.05),
-            ],
+                const SizedBox(height: 32),
+              ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _HeroArt extends StatelessWidget {
+  final Size size;
+  const _HeroArt({required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    final diameter = size.width * 0.72;
+    return SizedBox(
+      width: diameter,
+      height: diameter,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // Outer glow ring
+          Container(
+            width: diameter,
+            height: diameter,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  AppTheme.mint.withValues(alpha: 0.6),
+                  AppTheme.paper,
+                ],
+                stops: const [0.6, 1.0],
+              ),
+            ),
+          ),
+          // Hero image (circular)
+          ClipOval(
+            child: Image.asset(
+              'assets/images/smarthelp-hero.jpg',
+              width: diameter * 0.78,
+              height: diameter * 0.78,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => Container(
+                width: diameter * 0.78,
+                height: diameter * 0.78,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppTheme.mint,
+                ),
+                child: const Icon(
+                  Icons.people_rounded,
+                  color: AppTheme.teal,
+                  size: 72,
+                ),
+              ),
+            ),
+          ),
+          // Trust pill
+          Positioned(
+            bottom: 12,
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(100),
+                boxShadow: AppTheme.cardShadow,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppTheme.teal,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Trusted community care',
+                    style: AppTheme.body(
+                        size: 12,
+                        weight: FontWeight.w600,
+                        color: AppTheme.ink),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

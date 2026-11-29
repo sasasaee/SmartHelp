@@ -6,10 +6,15 @@ import '../../models/help_request_model.dart';
 import '../../models/user_model.dart';
 import '../../providers/assistance_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/category_icon_widget.dart';
 import '../../widgets/custom_button.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/status_badge.dart';
 
 /// -------------------------------------------------------
-/// Frontend Screen: Senior Assistance Screen
+/// Frontend Screen: Senior Assistance Screen (Figma Redesign)
+/// All Supabase submission, completion, cancellation, and
+/// volunteer profile fetching logic preserved intact.
 /// -------------------------------------------------------
 
 class SeniorAssistanceScreen extends StatefulWidget {
@@ -28,26 +33,50 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
 
   String _selectedCategory = 'Groceries';
   String _selectedUrgency = 'Medium';
+  String _statusFilter = 'All';
   bool _addressInitialized = false;
 
   final List<Map<String, dynamic>> _categories = [
-    {'title': 'Groceries', 'icon': Icons.shopping_basket_rounded},
-    {'title': 'Medicine', 'icon': Icons.medication_rounded},
-    {'title': 'Errands', 'icon': Icons.local_shipping_rounded},
-    {'title': 'Other', 'icon': Icons.more_horiz_rounded},
+    {
+      'title': 'Groceries',
+      'icon': Icons.shopping_basket_outlined,
+      'bg': AppTheme.mint,
+      'fg': AppTheme.teal,
+    },
+    {
+      'title': 'Medicine',
+      'icon': Icons.medical_services_outlined,
+      'bg': AppTheme.blueSoft,
+      'fg': AppTheme.blueInk,
+    },
+    {
+      'title': 'Errands',
+      'icon': Icons.shopping_bag_outlined,
+      'bg': AppTheme.sandSoft,
+      'fg': AppTheme.sandInk,
+    },
+    {
+      'title': 'Other',
+      'icon': Icons.auto_awesome_outlined,
+      'bg': AppTheme.lavenderSoft,
+      'fg': AppTheme.lavenderInk,
+    },
   ];
 
   final List<Map<String, dynamic>> _urgencyLevels = [
-    {'title': 'Low', 'color': Color(0xFF4CAF50), 'label': 'Whenever free'},
-    {'title': 'Medium', 'color': Color(0xFFFFA000), 'label': 'Needed today'},
-    {'title': 'High', 'color': Color(0xFFF57C00), 'label': 'In 2-3 hours'},
-    {'title': 'Immediate', 'color': Color(0xFFD32F2F), 'label': 'Urgent'},
+    {'title': 'Low', 'color': AppTheme.completedText, 'label': 'Whenever free'},
+    {'title': 'Medium', 'color': AppTheme.pendingText, 'label': 'Needed today'},
+    {'title': 'High', 'color': AppTheme.sandInk, 'label': 'In 2-3 hours'},
+    {'title': 'Immediate', 'color': AppTheme.coral, 'label': 'Urgent'},
   ];
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    _tabController.addListener(() {
+      if (mounted) setState(() {});
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadRequests();
       _initAddressFromProfile();
@@ -87,16 +116,19 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Contact Phone Required'),
+        title: Text(
+          'Contact Phone Required',
+          style: AppTheme.display(size: 18, weight: FontWeight.w700),
+        ),
         content: Form(
           key: formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Please enter your phone number so your assigned volunteer can contact you when assisting.',
-                style: TextStyle(fontSize: 15, color: AppTheme.textSecondary),
+                style: AppTheme.body(size: 14, color: AppTheme.muted),
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -128,8 +160,9 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primaryColor,
-              foregroundColor: AppTheme.buttonTextColor,
+              backgroundColor: AppTheme.teal,
+              foregroundColor: Colors.white,
+              minimumSize: const Size(120, 44),
             ),
             onPressed: () {
               if (formKey.currentState!.validate()) {
@@ -154,14 +187,12 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
     final user = authProvider.user;
 
     if (user == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Please log in first.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please log in first.')),
+      );
       return;
     }
 
-    // If an existing senior user has a missing phone number in their profile,
-    // prompt them to enter and save their phone number first.
     String? phone = user.phone;
     if (phone == null || phone.trim().isEmpty) {
       final enteredPhone = await _showMissingPhoneDialog();
@@ -178,7 +209,7 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
             content: Text(
               authProvider.error ?? 'Failed to update phone in profile.',
             ),
-            backgroundColor: AppTheme.emergencyColor,
+            backgroundColor: AppTheme.coral,
           ),
         );
         return;
@@ -186,7 +217,6 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
       phone = enteredPhone.trim();
     }
 
-    // If senior does not have a saved home address yet, save this address as their default profile address
     if (user.address == null || user.address!.trim().isEmpty) {
       await authProvider.updateProfile(address: _addressController.text.trim());
     }
@@ -205,7 +235,6 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
 
     if (success) {
       _descController.clear();
-      // Keep saved profile address in address controller for subsequent requests
       if (user.address != null && user.address!.isNotEmpty) {
         _addressController.text = user.address!;
       }
@@ -213,10 +242,10 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text(
-            'Request submitted to Supabase! Volunteers can now see it.',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            'Request submitted! Volunteers can now see it.',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           ),
-          backgroundColor: AppTheme.secondaryColor,
+          backgroundColor: AppTheme.teal,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -228,9 +257,9 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
         SnackBar(
           content: Text(
             assistanceProvider.error ?? 'Failed to submit request.',
-            style: const TextStyle(fontSize: 16),
+            style: const TextStyle(fontSize: 15),
           ),
-          backgroundColor: AppTheme.emergencyColor,
+          backgroundColor: AppTheme.coral,
           duration: const Duration(seconds: 4),
         ),
       );
@@ -245,10 +274,13 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Mark as Completed?'),
+        title: Text(
+          'Mark as Completed?',
+          style: AppTheme.display(size: 18, weight: FontWeight.w700),
+        ),
         content: Text(
           'Confirm that ${req.volunteerName ?? 'the volunteer'} has completed "${req.category}" for you?',
-          style: const TextStyle(fontSize: 16),
+          style: AppTheme.body(size: 15),
         ),
         actions: [
           TextButton(
@@ -257,8 +289,9 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2E7D32),
+              backgroundColor: AppTheme.completedText,
               foregroundColor: Colors.white,
+              minimumSize: const Size(120, 44),
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text(
@@ -279,13 +312,16 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
 
     if (ok) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
+        SnackBar(
+          content: const Text(
             'Task marked as completed! Thank you for confirming.',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           ),
-          backgroundColor: Color(0xFF2E7D32),
+          backgroundColor: AppTheme.completedText,
           behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
     } else {
@@ -293,9 +329,9 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
         SnackBar(
           content: Text(
             provider.error ?? 'Failed to mark task as completed.',
-            style: const TextStyle(fontSize: 16),
+            style: const TextStyle(fontSize: 15),
           ),
-          backgroundColor: AppTheme.emergencyColor,
+          backgroundColor: AppTheme.coral,
         ),
       );
     }
@@ -303,7 +339,6 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
 
   @override
   Widget build(BuildContext context) {
-    // Lazy sync address if profile loaded after first frame
     final user = context.watch<AuthProvider>().user;
     if (!_addressInitialized &&
         user?.address != null &&
@@ -313,33 +348,90 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
     }
 
     return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
-      appBar: AppBar(
-        title: const Text('Volunteer Help'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-          tooltip: 'Back',
-          onPressed: () => context.pop(),
-        ),
-        bottom: TabBar(
-          controller: _tabController,
-          labelColor: AppTheme.textPrimary,
-          labelStyle: const TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.bold,
-          ),
-          unselectedLabelColor: AppTheme.textSecondary,
-          indicatorColor: AppTheme.primaryColor,
-          indicatorWeight: 4,
-          tabs: const [
-            Tab(text: 'New Request'),
-            Tab(text: 'My Requests'),
+      backgroundColor: AppTheme.paper,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // ── Custom Header ──
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => context.pop(),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppTheme.line),
+                      ),
+                      child: const Icon(Icons.arrow_back_rounded,
+                          color: AppTheme.ink, size: 20),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(
+                      'Volunteer Help',
+                      style: AppTheme.display(size: 19, weight: FontWeight.w800),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: _loadRequests,
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppTheme.line),
+                      ),
+                      child: const Icon(Icons.refresh_rounded,
+                          color: AppTheme.teal, size: 20),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // ── Segmented Pill Tabs ──
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Container(
+                height: 46,
+                decoration: BoxDecoration(
+                  color: AppTheme.segmentedBg,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    _TabPill(
+                      label: 'New Request',
+                      active: _tabController.index == 0,
+                      onTap: () => _tabController.animateTo(0),
+                    ),
+                    _TabPill(
+                      label: 'My Requests',
+                      active: _tabController.index == 1,
+                      onTap: () => _tabController.animateTo(1),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 8),
+
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [_buildRequestForm(), _buildRequestsStatusList()],
+              ),
+            ),
           ],
         ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [_buildRequestForm(), _buildRequestsStatusList()],
       ),
     );
   }
@@ -348,24 +440,25 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
     final assistanceProvider = context.watch<AssistanceProvider>();
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
+              'REQUEST ASSISTANCE',
+              style: AppTheme.eyebrowStyle(),
+            ),
+            const SizedBox(height: 4),
+            Text(
               'What do you need help with?',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
-              ),
+              style: AppTheme.display(size: 22, weight: FontWeight.w800),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Select a category below to get matched with a local volunteer.',
-              style: TextStyle(fontSize: 15, color: AppTheme.textSecondary),
+              style: AppTheme.body(size: 14, color: AppTheme.muted),
             ),
             const SizedBox(height: 18),
 
@@ -382,56 +475,44 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
               itemCount: _categories.length,
               itemBuilder: (context, index) {
                 final cat = _categories[index];
-                final isSelected = _selectedCategory == cat['title'];
+                final title = cat['title'] as String;
+                final isSelected = _selectedCategory == title;
+                final bg = cat['bg'] as Color;
+                final fg = cat['fg'] as Color;
+
                 return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedCategory = cat['title'] as String;
-                    });
-                  },
-                  child: Container(
+                  onTap: () => setState(() => _selectedCategory = title),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: isSelected
-                          ? AppTheme.primaryColor.withValues(alpha: 0.18)
-                          : Colors.white,
-                      borderRadius: BorderRadius.circular(16),
+                      color: isSelected ? bg : Colors.white,
+                      borderRadius: BorderRadius.circular(18),
                       border: Border.all(
-                        color: isSelected
-                            ? const Color(0xFFC48E00)
-                            : const Color(0xFFDDD9D0),
-                        width: isSelected ? 2.5 : 1.2,
+                        color: isSelected ? fg : AppTheme.line,
+                        width: isSelected ? 2 : 1,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: isSelected
-                              ? AppTheme.primaryColor.withValues(alpha: 0.25)
-                              : Colors.black.withValues(alpha: 0.03),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
+                      boxShadow: isSelected ? AppTheme.cardShadow : [],
                     ),
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Icon(
-                          cat['icon'] as IconData,
-                          size: 34,
-                          color: isSelected
-                              ? const Color(0xFF9E7100)
-                              : AppTheme.textSecondary,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Icon(cat['icon'] as IconData, size: 26, color: fg),
+                            if (isSelected)
+                              Icon(Icons.check_circle_rounded,
+                                  size: 18, color: fg),
+                          ],
                         ),
-                        const SizedBox(height: 6),
                         Text(
-                          cat['title'] as String,
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: isSelected
-                                ? FontWeight.bold
-                                : FontWeight.w600,
-                            color: isSelected
-                                ? const Color(0xFF1E1C1A)
-                                : AppTheme.textPrimary,
+                          title,
+                          style: AppTheme.display(
+                            size: 15,
+                            weight: FontWeight.w700,
+                            color: isSelected ? fg : AppTheme.ink,
                           ),
                         ),
                       ],
@@ -444,99 +525,84 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
             const SizedBox(height: 24),
 
             // Urgency Selection
-            const Text(
+            Text(
               'How urgent is this?',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
-              ),
+              style: AppTheme.display(size: 16, weight: FontWeight.w700),
             ),
             const SizedBox(height: 10),
             Wrap(
               spacing: 10,
               runSpacing: 10,
               children: _urgencyLevels.map((lvl) {
-                final isSelected = _selectedUrgency == lvl['title'];
+                final title = lvl['title'] as String;
+                final isSelected = _selectedUrgency == title;
                 final color = lvl['color'] as Color;
-                return ChoiceChip(
-                  label: Padding(
+                return GestureDetector(
+                  onTap: () => setState(() => _selectedUrgency = title),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 4,
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected ? color : Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: isSelected ? color : AppTheme.line,
+                        width: isSelected ? 1.8 : 1,
+                      ),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          lvl['title'] as String,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: isSelected
-                                ? Colors.white
-                                : AppTheme.textPrimary,
+                          title,
+                          style: AppTheme.body(
+                            size: 14,
+                            weight: FontWeight.w700,
+                            color: isSelected ? Colors.white : AppTheme.ink,
                           ),
                         ),
                         Text(
                           lvl['label'] as String,
-                          style: TextStyle(
-                            fontSize: 12,
+                          style: AppTheme.body(
+                            size: 11,
                             color: isSelected
-                                ? Colors.white70
-                                : AppTheme.textSecondary,
+                                ? Colors.white.withValues(alpha: 0.85)
+                                : AppTheme.muted,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  selected: isSelected,
-                  selectedColor: color,
-                  backgroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(
-                      color: isSelected ? color : const Color(0xFFDDD9D0),
-                      width: isSelected ? 2 : 1,
-                    ),
-                  ),
-                  onSelected: (selected) {
-                    if (selected) {
-                      setState(() {
-                        _selectedUrgency = lvl['title'] as String;
-                      });
-                    }
-                  },
                 );
               }).toList(),
             ),
 
             const SizedBox(height: 24),
 
-            // Address Field (Pre-filled from profile, editable per request)
-            const Text(
+            // Address Field
+            Text(
               'Help Location / Address',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
-              ),
+              style: AppTheme.display(size: 16, weight: FontWeight.w700),
             ),
-            const SizedBox(height: 6),
-            const Text(
+            const SizedBox(height: 4),
+            Text(
               'Pre-filled with your saved address. You can edit this for this specific request.',
-              style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+              style: AppTheme.body(size: 13, color: AppTheme.muted),
             ),
             const SizedBox(height: 8),
             TextFormField(
               controller: _addressController,
               maxLines: 2,
-              style: const TextStyle(fontSize: 16),
+              style: AppTheme.body(size: 14, color: AppTheme.ink),
               decoration: const InputDecoration(
                 hintText: 'e.g. 124 Elm Street, Apt 3B',
                 prefixIcon: Icon(
                   Icons.location_on_outlined,
-                  color: Color(0xFFC48E00),
+                  color: AppTheme.teal,
                 ),
                 alignLabelWithHint: true,
               ),
@@ -548,22 +614,18 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
               },
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
 
             // Short Description
-            const Text(
+            Text(
               'Short Description',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
-              ),
+              style: AppTheme.display(size: 16, weight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             TextFormField(
               controller: _descController,
               maxLines: 3,
-              style: const TextStyle(fontSize: 17),
+              style: AppTheme.body(size: 14, color: AppTheme.ink),
               decoration: const InputDecoration(
                 hintText:
                     'e.g. Need milk, bread, and medicine picked up from pharmacy.',
@@ -577,17 +639,41 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
               },
             ),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: 16),
 
-            // Submit Button
+            // Privacy info note
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppTheme.mintSoft,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppTheme.mintGlow),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.verified_user_outlined,
+                      color: AppTheme.teal, size: 18),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Your phone number & exact address are only shared after a volunteer accepts.',
+                      style: AppTheme.body(
+                          size: 12, color: AppTheme.tealDark, height: 1.35),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
             CustomButton(
               text: 'Submit Request',
               onPressed: _handleSubmit,
               isLoading: assistanceProvider.isLoading,
-              icon: Icons.send_rounded,
-              backgroundColor: AppTheme.primaryColor,
-              textColor: AppTheme.buttonTextColor,
-              height: 64,
+              icon: const Icon(Icons.send_rounded,
+                  color: Colors.white, size: 18),
+              height: 54,
             ),
 
             const SizedBox(height: 24),
@@ -599,274 +685,187 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
 
   Widget _buildRequestsStatusList() {
     final assistanceProvider = context.watch<AssistanceProvider>();
-    final requests = assistanceProvider.seniorRequests;
+    final allRequests = assistanceProvider.seniorRequests;
 
-    if (assistanceProvider.isLoading && requests.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+    final filtered = _statusFilter == 'All'
+        ? allRequests
+        : allRequests
+            .where((r) => r.status.toLowerCase() == _statusFilter.toLowerCase())
+            .toList();
+
+    if (assistanceProvider.isLoading && allRequests.isEmpty) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppTheme.teal),
+      );
     }
 
-    if (assistanceProvider.error != null && requests.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.error_outline_rounded,
-                size: 64,
-                color: AppTheme.emergencyColor,
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Unable to Load Requests',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                assistanceProvider.error!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: AppTheme.textSecondary,
+    if (assistanceProvider.error != null && allRequests.isEmpty) {
+      return EmptyState(
+        title: 'Unable to Load Requests',
+        subtitle: assistanceProvider.error!,
+        icon: Icons.error_outline_rounded,
+        actionLabel: 'Retry',
+        onAction: _loadRequests,
+      );
+    }
+
+    if (allRequests.isEmpty) {
+      return EmptyState(
+        title: 'No Requests Yet',
+        subtitle:
+            'Switch to "New Request" to ask for help with groceries, medicine, or errands.',
+        icon: Icons.inbox_outlined,
+        actionLabel: 'Create New Request',
+        onAction: () => _tabController.animateTo(0),
+      );
+    }
+
+    return Column(
+      children: [
+        // Filter chips
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+          child: Row(
+            children: ['All', 'Pending', 'Accepted', 'Completed'].map((f) {
+              final active = _statusFilter == f;
+              return Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: GestureDetector(
+                  onTap: () => setState(() => _statusFilter = f),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: active ? AppTheme.teal : Colors.white,
+                      borderRadius: BorderRadius.circular(100),
+                      border: Border.all(
+                        color: active ? AppTheme.teal : AppTheme.line,
+                      ),
+                    ),
+                    child: Text(
+                      f,
+                      style: AppTheme.body(
+                        size: 13,
+                        weight: FontWeight.w600,
+                        color: active ? Colors.white : AppTheme.muted,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              ElevatedButton.icon(
-                onPressed: _loadRequests,
-                icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Retry'),
-              ),
-            ],
+              );
+            }).toList(),
           ),
         ),
-      );
-    }
 
-    if (requests.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.inbox_rounded, size: 68, color: Colors.grey[400]),
-              const SizedBox(height: 16),
-              const Text(
-                'No Requests Submitted Yet',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Switch to "New Request" tab to request help with groceries, medicine, or errands.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 15, color: AppTheme.textSecondary),
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton.icon(
-                onPressed: () => _tabController.animateTo(0),
-                icon: const Icon(Icons.add),
-                label: const Text('Create New Request'),
-              ),
-            ],
-          ),
+        Expanded(
+          child: filtered.isEmpty
+              ? EmptyState(
+                  title: 'No $_statusFilter Requests',
+                  subtitle: 'Try selecting a different filter above.',
+                  icon: Icons.filter_list_off_rounded,
+                )
+              : RefreshIndicator(
+                  color: AppTheme.teal,
+                  onRefresh: () async => _loadRequests(),
+                  child: ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                    itemCount: filtered.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) =>
+                        _buildStatusCard(filtered[index]),
+                  ),
+                ),
         ),
-      );
-    }
-
-    return RefreshIndicator(
-      onRefresh: () async => _loadRequests(),
-      child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        itemCount: requests.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final req = requests[index];
-          return _buildStatusCard(req);
-        },
-      ),
+      ],
     );
   }
 
   Widget _buildStatusCard(HelpRequestModel req) {
-    Color statusColor;
-    IconData statusIcon;
-    String statusText;
-
-    switch (req.status.toLowerCase()) {
-      case 'accepted':
-        statusColor = const Color(0xFF0288D1);
-        statusIcon = Icons.handshake_rounded;
-        statusText = 'Accepted by ${req.volunteerName ?? 'Volunteer'}';
-        break;
-      case 'completed':
-        statusColor = const Color(0xFF2E7D32);
-        statusIcon = Icons.check_circle_rounded;
-        statusText = 'Completed';
-        break;
-      case 'cancelled':
-        statusColor = const Color(0xFF757575);
-        statusIcon = Icons.cancel_rounded;
-        statusText = 'Cancelled';
-        break;
-      case 'pending':
-      default:
-        statusColor = const Color(0xFFF57C00);
-        statusIcon = Icons.hourglass_top_rounded;
-        statusText = 'Pending Volunteer';
-        break;
-    }
-
-    final isCancellable =
-        req.status.toLowerCase() != 'completed' &&
-        req.status.toLowerCase() != 'cancelled';
-    final isAccepted = req.status.toLowerCase() == 'accepted';
+    final lower = req.status.toLowerCase();
+    final isCancellable = lower != 'completed' && lower != 'cancelled';
+    final isAccepted = lower == 'accepted';
 
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFEBE7DE), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppTheme.line),
+        boxShadow: AppTheme.cardShadow,
       ),
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Header
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryColor.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(10),
+              CategoryIconWidget(category: req.category),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      req.category,
+                      style: AppTheme.display(size: 15, weight: FontWeight.w700),
                     ),
-                    child: Icon(
-                      _getCategoryIcon(req.category),
-                      size: 22,
-                      color: const Color(0xFF9E7100),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    req.category,
-                    style: const TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                ],
+                    const SizedBox(height: 4),
+                    StatusBadge(status: req.status),
+                  ],
+                ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: statusColor, width: 1.2),
+                  color: AppTheme.segmentedBg,
+                  borderRadius: BorderRadius.circular(100),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(statusIcon, size: 16, color: statusColor),
-                    const SizedBox(width: 6),
-                    Text(
-                      req.status.toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: statusColor,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  req.urgency,
+                  style: AppTheme.body(
+                    size: 11,
+                    weight: FontWeight.w700,
+                    color: req.urgency.toLowerCase() == 'immediate'
+                        ? AppTheme.coral
+                        : AppTheme.fieldLabel,
+                  ),
                 ),
               ),
             ],
           ),
+
           const SizedBox(height: 12),
+
           Text(
             req.description,
-            style: const TextStyle(
-              fontSize: 16,
-              color: AppTheme.textPrimary,
-              height: 1.3,
-            ),
+            style: AppTheme.body(size: 14, color: AppTheme.ink, height: 1.4),
           ),
+
           if (req.address != null && req.address!.isNotEmpty) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Row(
               children: [
-                const Icon(
-                  Icons.location_on_rounded,
-                  size: 16,
-                  color: Color(0xFFC48E00),
-                ),
+                const Icon(Icons.location_on_outlined,
+                    size: 15, color: AppTheme.teal),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     req.address!,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: AppTheme.textSecondary,
-                      fontWeight: FontWeight.w500,
+                    style: AppTheme.body(
+                      size: 13,
+                      color: AppTheme.muted,
+                      weight: FontWeight.w500,
                     ),
                   ),
                 ),
               ],
             ),
           ],
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFAF9F5),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.bolt_rounded,
-                      size: 18,
-                      color: Color(0xFFF57C00),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      'Urgency: ${req.urgency}',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-                Text(
-                  statusText,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: statusColor,
-                  ),
-                ),
-              ],
-            ),
-          ),
 
-          // Volunteer Profile Details Card (Visible only when accepted)
+          // Assigned Volunteer Tile
           if (isAccepted && req.volunteerId != null) ...[
             const SizedBox(height: 14),
             _AssignedVolunteerTile(
@@ -875,89 +874,33 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
             ),
           ],
 
-          // Senior Mark as Completed Button (Visible when accepted)
+          // Mark as Completed button
           if (isAccepted) ...[
             const SizedBox(height: 14),
             CustomButton(
               text: 'Mark as Completed',
               onPressed: () => _handleMarkCompleted(req),
-              icon: Icons.check_circle_rounded,
-              backgroundColor: const Color(0xFF2E7D32),
-              textColor: Colors.white,
-              height: 54,
+              icon: const Icon(Icons.check_circle_rounded,
+                  color: Colors.white, size: 18),
+              height: 48,
             ),
           ],
 
-          // Senior Cancel Request Option (Allowed for pending and accepted requests)
+          // Cancel button
           if (isCancellable) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton.icon(
-                onPressed: () async {
-                  final user = context.read<AuthProvider>().user;
-                  if (user == null) return;
-                  final confirm = await showDialog<bool>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      title: const Text('Cancel Request'),
-                      content: Text(
-                        req.status.toLowerCase() == 'accepted'
-                            ? 'This request was accepted by ${req.volunteerName ?? 'a volunteer'}. Are you sure you want to cancel it?'
-                            : 'Are you sure you want to cancel this request in Supabase?',
-                        style: const TextStyle(fontSize: 16),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(ctx, false),
-                          child: const Text('Keep Request'),
-                        ),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.emergencyColor,
-                            foregroundColor: Colors.white,
-                          ),
-                          onPressed: () => Navigator.pop(ctx, true),
-                          child: const Text('Cancel Request'),
-                        ),
-                      ],
-                    ),
-                  );
-
-                  if (confirm == true && mounted) {
-                    final ok = await context
-                        .read<AssistanceProvider>()
-                        .cancelRequest(req.id, user.id);
-                    if (!ok && mounted) {
-                      final err = context.read<AssistanceProvider>().error;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            err ?? 'Failed to cancel request in Supabase',
-                          ),
-                          backgroundColor: AppTheme.emergencyColor,
-                        ),
-                      );
-                    } else if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Request cancelled successfully.'),
-                          backgroundColor: AppTheme.textSecondary,
-                        ),
-                      );
-                    }
-                  }
-                },
-                icon: const Icon(
-                  Icons.close_rounded,
-                  size: 18,
-                  color: Colors.red,
-                ),
-                label: const Text(
+                onPressed: () => _confirmCancel(req),
+                icon: const Icon(Icons.close_rounded,
+                    size: 16, color: AppTheme.coral),
+                label: Text(
                   'Cancel Request',
-                  style: TextStyle(
-                    color: Colors.red,
-                    fontWeight: FontWeight.bold,
+                  style: AppTheme.body(
+                    size: 13,
+                    weight: FontWeight.w700,
+                    color: AppTheme.coral,
                   ),
                 ),
               ),
@@ -968,17 +911,100 @@ class _SeniorAssistanceScreenState extends State<SeniorAssistanceScreen>
     );
   }
 
-  IconData _getCategoryIcon(String category) {
-    switch (category.toLowerCase()) {
-      case 'groceries':
-        return Icons.shopping_basket_rounded;
-      case 'medicine':
-        return Icons.medication_rounded;
-      case 'errands':
-        return Icons.local_shipping_rounded;
-      default:
-        return Icons.more_horiz_rounded;
+  Future<void> _confirmCancel(HelpRequestModel req) async {
+    final user = context.read<AuthProvider>().user;
+    if (user == null) return;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Cancel Request',
+            style: AppTheme.display(size: 18, weight: FontWeight.w700)),
+        content: Text(
+          req.status.toLowerCase() == 'accepted'
+              ? 'This request was accepted by ${req.volunteerName ?? 'a volunteer'}. Are you sure you want to cancel it?'
+              : 'Are you sure you want to cancel this request?',
+          style: AppTheme.body(size: 15),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Keep Request'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.coral,
+              foregroundColor: Colors.white,
+              minimumSize: const Size(120, 44),
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Cancel Request'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && mounted) {
+      final ok = await context
+          .read<AssistanceProvider>()
+          .cancelRequest(req.id, user.id);
+      if (!ok && mounted) {
+        final err = context.read<AssistanceProvider>().error;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(err ?? 'Failed to cancel request'),
+            backgroundColor: AppTheme.coral,
+          ),
+        );
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Request cancelled successfully.'),
+            backgroundColor: AppTheme.muted,
+          ),
+        );
+      }
     }
+  }
+}
+
+class _TabPill extends StatelessWidget {
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  const _TabPill({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          margin: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: active ? Colors.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+            boxShadow: active ? AppTheme.cardShadow : [],
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: AppTheme.body(
+                size: 13,
+                weight: active ? FontWeight.w700 : FontWeight.w500,
+                color: active ? AppTheme.ink : AppTheme.muted,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -1033,27 +1059,27 @@ class _AssignedVolunteerTileState extends State<_AssignedVolunteerTile> {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF0F8FF),
+        color: AppTheme.mintSoft,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFB0D4F1), width: 1.2),
+        border: Border.all(color: AppTheme.mintGlow, width: 1.2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: const [
-              Icon(
+            children: [
+              const Icon(
                 Icons.verified_user_rounded,
-                size: 20,
-                color: Color(0xFF0288D1),
+                size: 18,
+                color: AppTheme.teal,
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Text(
                 'Assigned Volunteer Contact',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF0288D1),
+                style: AppTheme.body(
+                  size: 13,
+                  weight: FontWeight.w700,
+                  color: AppTheme.tealDark,
                 ),
               ),
             ],
@@ -1065,34 +1091,28 @@ class _AssignedVolunteerTileState extends State<_AssignedVolunteerTile> {
               child: SizedBox(
                 height: 18,
                 width: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
+                child: CircularProgressIndicator(
+                    strokeWidth: 2, color: AppTheme.teal),
               ),
             )
           else ...[
             Text(
               name,
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
-              ),
+              style: AppTheme.display(size: 16, weight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
             if (phone != null && phone.isNotEmpty)
               Row(
                 children: [
-                  const Icon(
-                    Icons.phone_rounded,
-                    size: 16,
-                    color: Color(0xFF0288D1),
-                  ),
+                  const Icon(Icons.phone_rounded,
+                      size: 15, color: AppTheme.teal),
                   const SizedBox(width: 6),
                   Text(
                     phone,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF0288D1),
+                    style: AppTheme.body(
+                      size: 14,
+                      weight: FontWeight.w600,
+                      color: AppTheme.tealDark,
                     ),
                   ),
                 ],
@@ -1101,18 +1121,12 @@ class _AssignedVolunteerTileState extends State<_AssignedVolunteerTile> {
               const SizedBox(height: 2),
               Row(
                 children: [
-                  const Icon(
-                    Icons.email_outlined,
-                    size: 16,
-                    color: AppTheme.textSecondary,
-                  ),
+                  const Icon(Icons.email_outlined,
+                      size: 15, color: AppTheme.muted),
                   const SizedBox(width: 6),
                   Text(
                     email,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: AppTheme.textSecondary,
-                    ),
+                    style: AppTheme.body(size: 13, color: AppTheme.muted),
                   ),
                 ],
               ),

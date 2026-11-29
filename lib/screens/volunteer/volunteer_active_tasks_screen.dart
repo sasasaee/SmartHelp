@@ -5,13 +5,14 @@ import '../../config/app_theme.dart';
 import '../../models/help_request_model.dart';
 import '../../providers/assistance_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/category_icon_widget.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/status_badge.dart';
 
 /// -------------------------------------------------------
-/// Frontend Screen: Volunteer Active Tasks Screen
-/// -------------------------------------------------------
-/// Displays tasks accepted by the logged in volunteer.
-/// Shows the senior citizen's contact phone number and address.
-/// Instructs the volunteer to ask the senior citizen to mark the task completed.
+/// Frontend Screen: Volunteer Active Tasks Screen (Figma Redesign)
+/// Preserves _loadActiveTasks(), senior contact details, and
+/// completion instruction banner.
 /// -------------------------------------------------------
 
 class VolunteerActiveTasksScreen extends StatefulWidget {
@@ -46,112 +47,99 @@ class _VolunteerActiveTasksScreenState
     final activeTasks = assistanceProvider.activeTasks;
 
     return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
-      appBar: AppBar(
-        title: const Text('My Active Tasks'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-          tooltip: 'Back',
-          onPressed: () => context.pop(),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded, size: 26),
-            tooltip: 'Refresh',
-            onPressed: _loadActiveTasks,
-          ),
-        ],
-      ),
+      backgroundColor: AppTheme.paper,
       body: SafeArea(
-        child: assistanceProvider.isLoading && activeTasks.isEmpty
-            ? const Center(child: CircularProgressIndicator())
-            : assistanceProvider.error != null && activeTasks.isEmpty
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(28),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.error_outline_rounded,
-                        size: 64,
-                        color: AppTheme.emergencyColor,
+        child: Column(
+          children: [
+            // ── Header ──
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => context.pop(),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppTheme.line),
                       ),
-                      const SizedBox(height: 16),
-                      const Text(
-                        'Unable to Load Active Tasks',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        assistanceProvider.error!,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: AppTheme.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      ElevatedButton.icon(
-                        onPressed: _loadActiveTasks,
-                        icon: const Icon(Icons.refresh_rounded),
-                        label: const Text('Retry'),
-                      ),
-                    ],
+                      child: const Icon(Icons.arrow_back_rounded,
+                          color: AppTheme.ink, size: 20),
+                    ),
                   ),
-                ),
-              )
-            : activeTasks.isEmpty
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.task_alt_rounded,
-                        size: 72,
-                        color: Colors.grey[400],
-                      ),
-                      const SizedBox(height: 18),
-                      const Text(
-                        'No Active Tasks',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('My Active Tasks',
+                            style: AppTheme.display(
+                                size: 19, weight: FontWeight.w800)),
+                        Text(
+                          '${activeTasks.length} in progress',
+                          style: AppTheme.body(size: 12, color: AppTheme.muted),
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'When you accept requests from senior citizens, they will appear here.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: AppTheme.textSecondary,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              )
-            : RefreshIndicator(
-                onRefresh: () async => _loadActiveTasks(),
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 16,
+                  GestureDetector(
+                    onTap: _loadActiveTasks,
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppTheme.line),
+                      ),
+                      child: const Icon(Icons.refresh_rounded,
+                          color: AppTheme.teal, size: 20),
+                    ),
                   ),
-                  itemCount: activeTasks.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 14),
-                  itemBuilder: (context, index) {
-                    final task = activeTasks[index];
-                    return _buildActiveTaskCard(task);
-                  },
-                ),
+                ],
               ),
+            ),
+
+            // ── Body ──
+            Expanded(
+              child: assistanceProvider.isLoading && activeTasks.isEmpty
+                  ? const Center(
+                      child: CircularProgressIndicator(color: AppTheme.teal),
+                    )
+                  : assistanceProvider.error != null && activeTasks.isEmpty
+                      ? EmptyState(
+                          title: 'Unable to Load Active Tasks',
+                          subtitle: assistanceProvider.error!,
+                          icon: Icons.error_outline_rounded,
+                          actionLabel: 'Retry',
+                          onAction: _loadActiveTasks,
+                        )
+                      : activeTasks.isEmpty
+                          ? const EmptyState(
+                              title: 'No Active Tasks',
+                              subtitle:
+                                  'When you accept requests from senior citizens, they will appear here.',
+                              icon: Icons.task_alt_rounded,
+                            )
+                          : RefreshIndicator(
+                              color: AppTheme.teal,
+                              onRefresh: () async => _loadActiveTasks(),
+                              child: ListView.separated(
+                                padding:
+                                    const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                                itemCount: activeTasks.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(height: 14),
+                                itemBuilder: (context, index) =>
+                                    _buildActiveTaskCard(activeTasks[index]),
+                              ),
+                            ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -161,159 +149,150 @@ class _VolunteerActiveTasksScreenState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF0288D1), width: 1.8),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0288D1).withValues(alpha: 0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: AppTheme.teal.withValues(alpha: 0.35)),
+        boxShadow: AppTheme.cardShadow,
       ),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Top row
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  CircleAvatar(
-                    backgroundColor: const Color(
-                      0xFF0288D1,
-                    ).withValues(alpha: 0.15),
-                    radius: 20,
-                    child: const Icon(
-                      Icons.elderly_rounded,
-                      color: Color(0xFF0288D1),
-                      size: 24,
+              CategoryIconWidget(category: task.category),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${task.category} · ${task.urgency}',
+                      style: AppTheme.display(size: 15, weight: FontWeight.w700),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        task.seniorName,
-                        style: const TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.textPrimary,
-                        ),
-                      ),
-                      if (task.seniorPhone != null &&
-                          task.seniorPhone!.isNotEmpty)
-                        Text(
-                          'Phone: ${task.seniorPhone}',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: Color(0xFF0288D1),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0288D1).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Text(
-                  'IN PROGRESS',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF0288D1),
-                  ),
+                    const SizedBox(height: 4),
+                    const StatusBadge(status: 'in_progress'),
+                  ],
                 ),
               ),
             ],
           ),
-          if (task.address != null && task.address!.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE1F5FE),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.location_on_rounded,
-                    size: 18,
-                    color: Color(0xFF0288D1),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Address: ${task.address}',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF01579B),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+
           const SizedBox(height: 14),
-          Text(
-            'Request: ${task.category} (${task.urgency} Urgency)',
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 6),
+
+          // Senior contact panel
           Container(
-            width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFFFAF9F5),
+              color: AppTheme.mintSoft,
               borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppTheme.mintGlow),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: const BoxDecoration(
+                        color: AppTheme.mint,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.elderly_rounded,
+                          color: AppTheme.teal, size: 20),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            task.seniorName,
+                            style: AppTheme.display(
+                                size: 15, weight: FontWeight.w700),
+                          ),
+                          if (task.seniorPhone != null &&
+                              task.seniorPhone!.isNotEmpty)
+                            Text(
+                              task.seniorPhone!,
+                              style: AppTheme.body(
+                                size: 13,
+                                weight: FontWeight.w600,
+                                color: AppTheme.tealDark,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                if (task.address != null && task.address!.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.location_on_rounded,
+                          size: 16, color: AppTheme.teal),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          task.address!,
+                          style: AppTheme.body(
+                            size: 13,
+                            weight: FontWeight.w500,
+                            color: AppTheme.ink,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          // Description
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppTheme.paper,
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
               task.description,
-              style: const TextStyle(fontSize: 15, height: 1.3),
+              style: AppTheme.body(size: 14, color: AppTheme.ink, height: 1.4),
             ),
           ),
-          const SizedBox(height: 18),
+
+          const SizedBox(height: 14),
 
           // Completion instruction banner
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFF8E1),
+              color: AppTheme.lavenderSoft,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFFFD54F), width: 1.2),
             ),
             child: Row(
               children: [
                 const Icon(
                   Icons.info_outline_rounded,
-                  color: Color(0xFFC48E00),
-                  size: 24,
+                  color: AppTheme.lavenderInk,
+                  size: 20,
                 ),
-                const SizedBox(width: 12),
-                const Expanded(
+                const SizedBox(width: 10),
+                Expanded(
                   child: Text(
                     'After completing, ask the senior to mark it as completed.',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF7A5900),
+                    style: AppTheme.body(
+                      size: 13,
+                      weight: FontWeight.w600,
+                      color: AppTheme.lavenderInk,
                     ),
                   ),
                 ),

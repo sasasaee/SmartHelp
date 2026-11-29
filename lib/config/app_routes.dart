@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import '../screens/welcome/welcome_screen.dart';
+import '../screens/welcome/role_selection_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/registration_screen.dart';
 import '../screens/dashboard/senior_dashboard_screen.dart';
@@ -16,6 +17,7 @@ import '../screens/volunteer/volunteer_history_screen.dart';
 
 class AppRoutes {
   static const String welcome = '/';
+  static const String roleSelection = '/role-selection';
   static const String login = '/login';
   static const String register = '/register';
   static const String seniorDashboard = '/senior-dashboard';
@@ -37,7 +39,17 @@ class AppRoutes {
         path: welcome,
         builder: (context, state) => const WelcomeScreen(),
       ),
-      GoRoute(path: login, builder: (context, state) => const LoginScreen()),
+      GoRoute(
+        path: roleSelection,
+        builder: (context, state) => const RoleSelectionScreen(),
+      ),
+      GoRoute(
+        path: login,
+        builder: (context, state) {
+          final role = state.uri.queryParameters['role'];
+          return LoginScreen(initialRole: role);
+        },
+      ),
       GoRoute(
         path: register,
         builder: (context, state) => const RegistrationScreen(),
